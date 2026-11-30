@@ -1,0 +1,65 @@
+<resources>
+    <string name="app_name">Spin Decision Wheel</string>
+    <string name="home_brand">SPINDECIDE</string>
+    <string name="home_title">Decision Wheel</string>
+    <string name="presets">Quick picks</string>
+    <string name="presets_help">Ready-made wheels for everyday debates</string>
+    <string name="my_wheels">My wheels</string>
+    <string name="create_my_wheel">Create my own wheel</string>
+    <string name="my_wheels_help">Your own saved categories and values</string>
+    <string name="no_wheels">You choose the category name and every value.</string>
+    <string name="create_first_wheel">Create your first wheel</string>
+    <string name="create_wheel">New wheel</string>
+    <string name="edit_wheel">Edit Wheel</string>
+    <string name="edit">Edit</string>
+    <string name="wheel_actions">Actions for %1$s</string>
+    <string name="delete_title">Delete this wheel?</string>
+    <string name="delete_message">“%1$s” will be removed from this device.</string>
+    <string name="delete">Delete</string>
+    <string name="cancel">Cancel</string>
+    <string name="back">Back</string>
+    <string name="wheel_name">Category name</string>
+    <string name="wheel_name_example">e.g. Where should we go tonight?</string>
+    <string name="wheel_values">Wheel values</string>
+    <string name="editor_validation">Add a category name and at least 2 options.</string>
+    <string name="save_wheel">Save Wheel</string>
+    <string name="save">Save</string>
+    <string name="save_open_wheel">Save &amp; open wheel</string>
+    <string name="editor_intro">Build your own category</string>
+    <string name="editor_intro_help">Name it, add any values you want on the wheel, and keep it saved on this device.</string>
+    <string name="option_number">Option %1$d</string>
+    <string name="remove_option">Remove option %1$d</string>
+    <string name="option_limit">%1$d/%2$d</string>
+    <string name="too_many_options">Remove rows until there are at most 12 options.</string>
+    <string name="add_option">Add option</string>
+    <string name="home_intro">Stop debating.</string>
+    <string name="home_intro_help">Pick a category, spin the wheel, and let chance make the call.</string>
+    <string name="save_error">Couldn’t save changes. Try again.</string>
+    <string name="storage_error">Couldn’t access saved wheels.</string>
+    <string name="wheel_missing">This wheel is unavailable.</string>
+    <string name="spin">SPIN THE WHEEL</string>
+    <string name="spin_hub">SPIN</string>
+    <string name="read_wheel_choices">Read wheel choices</string>
+    <string name="wheel_choice_position">Choice %1$d of %2$d</string>
+    <string name="close_choices">Close</string>
+    <string name="next_choice">Next</string>
+    <string name="spin_guide">No debating. Just spin it.</string>
+    <string name="spin_from_wheel">Spin from wheel center</string>
+    <string name="last_pick">Last pick</string>
+    <string name="done">Deal. Decision made.</string>
+    <string name="spinning">Spinning…</string>
+    <string name="winner">The wheel decided!</string>
+    <string name="final_choice">Final choice</string>
+    <plurals name="option_count">
+        <item quantity="one">%d option</item>
+        <item quantity="other">%d options</item>
+    </plurals>
+    <plurals name="saved_value_count">
+        <item quantity="one">%d value</item>
+        <item quantity="other">%d values</item>
+    </plurals>
+    <plurals name="wheel_count">
+        <item quantity="one">%d choice on the wheel</item>
+        <item quantity="other">%d choices on the wheel</item>
+    </plurals>
+</resources>
