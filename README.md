@@ -4,9 +4,13 @@ Spin Decision Wheel is a native Android app for choosing between everyday option
 
 ## Screenshots
 
-| Spinner | Create Wheel | Result |
+| Home | My Wheels | Create Wheel |
 | :---: | :---: | :---: |
-| <img src="docs/screenshots/wheel.png" alt="Orbital spinner with the winning segment highlighted, the Last pick card, and the Spin button" width="220"> | <img src="docs/screenshots/editor.png" alt="Create Wheel editor with option inputs, a toolbar Save action, and a pinned Save and open wheel button" width="220"> | <img src="docs/screenshots/result.png" alt="Result sheet showing the full winning choice and its confirmation button" width="220"> |
+| <img src="docs/screenshots/home.png" alt="Home screen with the Create my own wheel action and Quick Picks cards" width="220"> | <img src="docs/screenshots/my-wheels.png" alt="My Wheels section with saved custom wheels and their action menus" width="220"> | <img src="docs/screenshots/editor.png" alt="Create Wheel editor with a live preview, option inputs, and both save actions" width="220"> |
+
+| Edit Wheel | Spinner | Result |
+| :---: | :---: | :---: |
+| <img src="docs/screenshots/edit.png" alt="Edit Wheel screen with a saved wheel and its editable choices" width="220"> | <img src="docs/screenshots/wheel.png" alt="Orbital spinner with the winning segment highlighted, the Last pick card, and the Spin button" width="220"> | <img src="docs/screenshots/result.png" alt="Result sheet showing the full winning choice and its confirmation button" width="220"> |
 
 ## What you can do
 
