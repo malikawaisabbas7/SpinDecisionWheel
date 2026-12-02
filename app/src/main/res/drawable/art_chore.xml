@@ -1,32 +1,8 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="108dp"
-    android:height="108dp"
-    android:viewportWidth="108"
-    android:viewportHeight="108">
-
-    <!-- Wooden Handle -->
-    <path
-        android:fillColor="#8B4513"
-        android:pathData="M34,74 L76,32 C77.5,30.5 79.5,32.5 78,34 L36,76 Z" />
-
-    <!-- Broom Bristles (Top Collar) -->
-    <path
-        android:fillColor="#FFC107"
-        android:pathData="M30,72 L36,66 L42,72 L36,78 Z" />
-
-    <!-- Binding Strap -->
-    <path
-        android:fillColor="#5D2E0C"
-        android:pathData="M28,74 L34,80 L36,78 L30,72 Z" />
-
-    <!-- Main Sweeping Bristles -->
-    <path
-        android:fillColor="#FFB300"
-        android:pathData="M28,74 L14,82 C12,83 12,85 13,86 L22,95 C23,96 25,96 26,94 L34,80 Z" />
-
-    <!-- Subtle Bristle Shading -->
-    <path
-        android:fillColor="#FFA000"
-        android:pathData="M31,77 L18,91 L22,95 C23,96 25,96 26,94 L34,80 Z" />
-
+    android:width="48dp" android:height="48dp"
+    android:viewportWidth="48" android:viewportHeight="48">
+    <path android:fillColor="#61A2E5CD" android:pathData="M14,24L24,34L18,42L6,30Z" />
+    <path android:strokeColor="#A2E5CD" android:strokeWidth="2.6" android:strokeLineJoin="round" android:pathData="M14,24L24,34L18,42L6,30Z M14,24L18,20L28,30L24,34Z" />
+    <path android:strokeColor="#A2E5CD" android:strokeWidth="3.6" android:strokeLineCap="round" android:pathData="M23,25L39,8" />
+    <path android:strokeColor="#A2E5CD" android:strokeWidth="1.9" android:strokeLineCap="round" android:pathData="M11,35L15,30 M15,39L19,34" />
 </vector>

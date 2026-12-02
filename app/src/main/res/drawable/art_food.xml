@@ -1,28 +1,8 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="100dp"
-    android:height="100dp"
-    android:viewportWidth="100"
-    android:viewportHeight="100">
-
-    <!-- Plate Outer Rim -->
-    <path
-        android:fillColor="#EAEAEA"
-        android:pathData="M50,24 A26,26 0 1,1 50,76 A26,26 0 1,1 50,24 Z" />
-
-    <!-- Plate Inner Circle -->
-    <path
-        android:fillColor="#F5F5F5"
-        android:strokeColor="#D0D0D0"
-        android:strokeWidth="1.5"
-        android:pathData="M50,31 A19,19 0 1,1 50,69 A19,19 0 1,1 50,31 Z" />
-
-    <!-- Fork (Left) -->
-    <path
-        android:fillColor="#F0F0F0"
-        android:pathData="M11,14 C11.8,14 12.5,14.7 12.5,15.5 L12.5,28 L14.5,28 L14.5,15.5 C14.5,14.7 15.2,14 16,14 C16.8,14 17.5,14.7 17.5,15.5 L17.5,28 L19.5,28 L19.5,15.5 C19.5,14.7 20.2,14 21,14 C21.8,14 22.5,14.7 22.5,15.5 L22.5,33 C22.5,37.5 19.5,41 18,42 L18,75 C18,77.2 16.2,79 14,79 C11.8,79 10,77.2 10,75 L10,42 C8.5,41 9.5,37.5 9.5,33 L9.5,15.5 C9.5,14.7 10.2,14 11,14 Z" />
-
-    <!-- Knife (Right) -->
-    <path
-        android:fillColor="#F0F0F0"
-        android:pathData="M85,14 C87.5,14 89,22 89,36 L89,75 C89,77.2 87.2,79 85,79 C82.8,79 81,77.2 81,75 L81,48 L77,48 C77,32 79.5,14 85,14 Z" />
+    android:width="48dp" android:height="48dp"
+    android:viewportWidth="48" android:viewportHeight="48">
+    <path android:fillColor="#3DFFCC96" android:pathData="M25,12 A11,11 0,1 1,25 34 A11,11 0,1 1,25 12Z" />
+    <path android:strokeColor="#FFCC96" android:strokeWidth="2.6" android:pathData="M25,12 A11,11 0,1 1,25 34 A11,11 0,1 1,25 12Z" />
+    <path android:strokeColor="#FFCC96" android:strokeWidth="1.6" android:strokeAlpha=".65" android:pathData="M25,16 A7,7 0,1 1,25 30 A7,7 0,1 1,25 16Z" />
+    <path android:strokeColor="#FFCC96" android:strokeWidth="2.4" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M8,11V19Q8,22 11,22Q14,22 14,19V11 M11,11V36 M39,26V36 M39,26H36Q36,17 39,12Z" />
 </vector>

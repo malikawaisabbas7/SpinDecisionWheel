@@ -1,13 +1,20 @@
 package com.example.spindecisionwheel.ui.wheel
 
 import android.os.SystemClock
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.updateTransition
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.*
@@ -18,57 +25,126 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.hideFromAccessibility
+import androidx.compose.ui.semantics.paneTitle
+import androidx.compose.ui.semantics.dismiss
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.text.style.TextAlign
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import com.example.spindecisionwheel.R
 import com.example.spindecisionwheel.model.presets
 import com.example.spindecisionwheel.ui.theme.*
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.delay
 
 private const val SPIN_DURATION_MS = 4800
-private val spinEasing = CubicBezierEasing(.12f, .72f, .28f, 1f)
+private const val SHORT_SPIN_DURATION_MS = 1500
+private val explicitSpinScale = object : MotionDurationScale {
+    override val scaleFactor = 1f
+}
+private val spinEasing = CubicBezierEasing(.22f, 0f, .19f, 1f)
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun WheelScreen(vm: WheelViewModel, back: () -> Unit, edit: (String) -> Unit) {
     val state by vm.state.collectAsStateWithLifecycle()
     val spin = state.spin
-    val progress = remember(spin) { Animatable(0f) }
+    var angle by remember(spin) { mutableFloatStateOf(state.angle) }
+    var upcomingAngle by remember(spin) { mutableStateOf<Float?>(null) }
     val winner = state.winner
-    var dismissed by rememberSaveable(winner?.id) { mutableStateOf(false) }
+    var dismissedWinner by rememberSaveable { mutableStateOf<String?>(null) }
+    val dismissed = winner != null && dismissedWinner == winner.id
     val showResult = winner != null && !dismissed
+    var preparedResultId by remember(spin) { mutableStateOf<String?>(null) }
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
     LaunchedEffect(spin) {
         if (spin != null) {
-            val elapsed = (SystemClock.elapsedRealtime() - spin.startedAtMillis)
-                .coerceIn(0, SPIN_DURATION_MS.toLong()).toInt()
-            progress.snapTo(elapsed.toFloat() / SPIN_DURATION_MS)
-            progress.animateTo(1f, tween(SPIN_DURATION_MS - elapsed, easing = LinearEasing))
-            vm.finish(spin)
+            // Prepare after the rotation has started, before the result frame.
+            delay(300)
+            preparedResultId = spin.winnerId
+            if (coroutineContext[MotionDurationScale]?.scaleFactor == 0f) {
+                delay(250)
+                upcomingAngle = spin.target % 360f
+            }
         }
     }
-    WheelContent(state, vm.isCustom, {
-        state.angle + ((spin?.target ?: state.angle) - state.angle) * spinEasing.transform(progress.value)
-    }, dismissed, back, edit, vm::spin)
-    if (winner != null && showResult) {
-        ModalBottomSheet(onDismissRequest = { dismissed = true },
-            sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-            dragHandle = null,
-            sheetMaxWidth = 480.dp,
-            scrimColor = Color(0xAD070613),
-            containerColor = Color.Transparent) {
-            ResultSheetContent(state, winner.label) { dismissed = true }
+    LaunchedEffect(spin, lifecycle) {
+        if (spin != null) {
+            dismissedWinner = null
+            lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                val scale = coroutineContext[MotionDurationScale]?.scaleFactor ?: 1f
+                val shortSpin = scale == 0f
+                // On the short, motion-off path, leave the CPU to the animation.
+                upcomingAngle = if (shortSpin) null else spin.target % 360f
+                val duration = if (shortSpin) SHORT_SPIN_DURATION_MS else SPIN_DURATION_MS
+                val startAngle = state.angle
+                val distance = spin.target - startAngle
+                val travel = if (shortSpin) 720f + distance % 360f else distance
+                val elapsed = (SystemClock.elapsedRealtime() - spin.startedAtMillis) /
+                    if (shortSpin) 1f else scale
+                val elapsedAtBaseScale = elapsed.coerceIn(0f, duration.toFloat())
+                val progress = Animatable(elapsedAtBaseScale / duration)
+                angle = startAngle + travel * spinEasing.transform(progress.value)
+                withContext(if (shortSpin) explicitSpinScale else kotlin.coroutines.EmptyCoroutineContext) {
+                    progress.animateTo(1f, tween((duration - elapsedAtBaseScale).toInt(), easing = LinearEasing)) {
+                        angle = startAngle + travel * spinEasing.transform(value)
+                    }
+                }
+                vm.finish(spin)
+            }
+        }
+    }
+    val dismissResult = { dismissedWinner = winner?.id }
+    BackHandler(enabled = showResult, onBack = dismissResult)
+    Box(Modifier.fillMaxSize()) {
+        Box(if (showResult) Modifier.clearAndSetSemantics { hideFromAccessibility() } else Modifier) {
+            WheelContent(state, vm.isCustom, {
+                if (spin == null) state.angle else angle
+            }, dismissed, back, edit, vm::spin, upcomingAngle)
+        }
+        if (showResult) {
+            Box(Modifier.fillMaxSize().safeDrawingPadding().background(Palette.scrim)
+                .pointerInput(Unit) { detectTapGestures { dismissResult() } })
+        }
+        val slide = updateTransition(showResult, label = "Result slide")
+        val hiddenFraction = slide.animateFloat(
+            transitionSpec = {
+                spring(stiffness = Spring.StiffnessMediumLow, visibilityThreshold = .003f)
+            },
+            label = "Result position",
+        ) { visible -> if (visible) 0f else 1f }
+        val drawResult = remember(hiddenFraction) { derivedStateOf { hiddenFraction.value < 1f } }
+        val pendingLabel = state.wheel?.entries?.find { it.id == preparedResultId }?.label
+        val sheetLabel = winner?.label ?: pendingLabel
+        if (sheetLabel != null && (pendingLabel != null || slide.currentState || slide.targetState)) {
+            Box(Modifier.align(Alignment.BottomCenter).safeDrawingPadding()
+                .widthIn(max = 480.dp).fillMaxWidth()
+                .graphicsLayer {
+                    translationY = size.height * hiddenFraction.value
+                }
+                .drawWithContent { if (drawResult.value) drawContent() }
+                .then(if (showResult) Modifier else Modifier.clearAndSetSemantics { hideFromAccessibility() })) {
+                ResultSheetContent(sheetLabel, dismissResult, busy = state.busy,
+                    failed = state.failed, announced = showResult)
+            }
         }
     }
 }
@@ -82,16 +158,36 @@ private fun WheelContent(
     back: () -> Unit,
     edit: (String) -> Unit,
     spinWheel: () -> Unit,
-) {
+    upcomingAngle: Float? = null,
+) = BoxWithConstraints(Modifier.fillMaxSize()) {
     val wheel = state.wheel
     val spin = state.spin
     val winner = state.winner
     val showResult = winner != null && !dismissed
-    var choiceIndex by rememberSaveable(wheel?.id, wheel?.entries?.size) { mutableStateOf(-1) }
-    Page {
+    var presentedPick by remember(wheel?.entries) {
+        mutableStateOf(state.lastPick.takeUnless { showResult })
+    }
+    if (!showResult) SideEffect { presentedPick = state.lastPick }
+    val compact = maxHeight < 540.dp
+    val wheelWidth = minOf(maxWidth - 40.dp, (maxHeight * .60f).coerceIn(160.dp, 400.dp))
+        .coerceAtLeast(1.dp)
+    val hubSize = (wheelWidth * .26f).coerceIn(48.dp, 96.dp)
+    Page(footer = {
+        if (wheel != null && wheel.entries.isNotEmpty()) {
+            AuroraPrimaryAction(
+                title = stringResource(R.string.spin),
+                enabled = state.canSpin && !showResult,
+                icon = R.drawable.ic_spin,
+                busyTitle = stringResource(R.string.spinning),
+                busy = spin != null,
+                modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp).testTag("spin-action"),
+                onClick = spinWheel,
+            )
+        }
+    }) {
         Box(Modifier.fillMaxWidth().heightIn(min = 48.dp), contentAlignment = Alignment.Center) {
             Text(wheel?.name ?: stringResource(R.string.app_name),
-                Modifier.fillMaxWidth().padding(horizontal = 52.dp), style = heading,
+                Modifier.fillMaxWidth().padding(horizontal = 52.dp), style = toolbarTitle,
                 textAlign = TextAlign.Center)
             IconButton(onClick = back, modifier = Modifier.align(Alignment.CenterStart)) {
                 Glyph(R.drawable.ic_back, stringResource(R.string.back))
@@ -103,75 +199,73 @@ private fun WheelContent(
                 }
             }
         }
-        Spacer(Modifier.height(16.dp))
+        Spacer(Modifier.height(8.dp))
         if (state.loading) CircularProgressIndicator()
         if (wheel == null && !state.loading && !state.failed) Text(stringResource(R.string.wheel_missing), style = body)
         if (wheel != null && wheel.entries.isNotEmpty()) {
-            val screenHeight = LocalConfiguration.current.screenHeightDp
-            val wheelWidth = (screenHeight * 0.55f).coerceIn(150f, 326f).dp
-            val hubSize = (wheelWidth * .26f).coerceIn(52.dp, 84.dp)
+            var numbered by remember(wheel.entries) { mutableStateOf(false) }
+            var legendExpanded by rememberSaveable(wheel.id) { mutableStateOf(false) }
             val count = wheel.entries.size
-            if (screenHeight >= 500) {
-                Column(Modifier.align(Alignment.CenterHorizontally),
-                    horizontalAlignment = Alignment.CenterHorizontally) {
-                    Glyph(categoryArt(wheel.id), size = 56, tint = Color.Unspecified)
-                    Spacer(Modifier.height(12.dp))
+            if (!compact) {
+                Row(Modifier.align(Alignment.CenterHorizontally),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Glyph(categoryArt(wheel.id), size = 32, tint = Color.Unspecified)
                     Text(stringResource(R.string.spin_guide), style = label, color = Palette.secondary,
                         textAlign = TextAlign.Center)
                 }
-                Spacer(Modifier.height(16.dp))
+                Spacer(Modifier.height(8.dp))
             }
-            val readChoices = stringResource(R.string.read_wheel_choices)
             Surface(Modifier.align(Alignment.CenterHorizontally), shape = CircleShape,
                 color = Palette.surface, border = BorderStroke(1.dp, Palette.border)) {
-                Row(Modifier.heightIn(min = 48.dp)
-                    .clickable(enabled = spin == null && !showResult, onClickLabel = readChoices,
-                        role = Role.Button) { choiceIndex = 0 }
-                    .padding(horizontal = 14.dp, vertical = 8.dp),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalAlignment = Alignment.CenterVertically) {
-                    Text(pluralStringResource(R.plurals.wheel_count, count, count), style = label,
-                        color = Palette.ink)
-                    Glyph(R.drawable.ic_next, size = 14, tint = Palette.secondary)
-                }
+                Text(pluralStringResource(R.plurals.wheel_count, count, count),
+                    Modifier.padding(horizontal = 16.dp, vertical = 10.dp), style = label,
+                    color = Palette.ink)
             }
             Spacer(Modifier.height(12.dp))
-            Box(Modifier.align(Alignment.CenterHorizontally).widthIn(max = wheelWidth).fillMaxWidth(),
+            Box(Modifier.align(Alignment.CenterHorizontally).widthIn(max = wheelWidth).fillMaxWidth()
+                .cosmicAuroraSpotlight().testTag("wheel-artwork"),
                 contentAlignment = Alignment.Center) {
                 val choices = wheel.entries.joinToString(", ") { it.label }
                 WheelCanvas(wheel.entries, angle, hubSize, winner?.id,
-                    Modifier.fillMaxWidth().semantics { contentDescription = choices })
+                    Modifier.fillMaxWidth().semantics { contentDescription = choices },
+                    settledAngle = state.angle, onNumberedModeChanged = { numbered = it },
+                    upcomingAngle = upcomingAngle)
                 val hubDescription = stringResource(R.string.spin_from_wheel)
-                Button(onClick = spinWheel, enabled = state.canSpin && !showResult,
-                    modifier = Modifier.offset(y = 8.dp).sizeIn(minWidth = hubSize, minHeight = hubSize)
+                Box(Modifier.offset(y = 8.dp).sizeIn(minWidth = hubSize, minHeight = hubSize)
                         .widthIn(max = (wheelWidth * 0.42f).coerceAtLeast(hubSize))
-                        .semantics { contentDescription = hubDescription },
-                    shape = CircleShape, contentPadding = PaddingValues(8.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent,
-                        disabledContainerColor = Color.Transparent)) {}
+                        .semantics { contentDescription = hubDescription }
+                        .clickable(
+                            interactionSource = null, indication = null,
+                            enabled = state.canSpin && !showResult, role = Role.Button, onClick = spinWheel,
+                        ))
+            }
+            if (numbered) {
+                OutlinedButton(
+                    onClick = { legendExpanded = !legendExpanded },
+                    modifier = Modifier.align(Alignment.CenterHorizontally),
+                ) {
+                    Text(stringResource(if (legendExpanded) R.string.hide_wheel_legend else R.string.show_wheel_legend))
+                }
+                if (legendExpanded) {
+                    Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp),
+                        color = Palette.surface, border = BorderStroke(1.dp, Palette.border)) {
+                        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            wheel.entries.forEachIndexed { index, entry ->
+                                Text(stringResource(R.string.wheel_legend_entry, index + 1, entry.label),
+                                    style = body, color = Palette.ink)
+                            }
+                        }
+                    }
+                }
             }
             val finalChoice = wheel.entries.singleOrNull()
-            val controlGap = if (winner == null && finalChoice == null) {
-                (20f + (screenHeight - 640).coerceAtLeast(0) * .45f).coerceAtMost(92f).dp
-            } else if (screenHeight >= 700) 36.dp else 20.dp
-            Spacer(Modifier.height(controlGap))
-            when {
-                finalChoice != null -> {
-                    ResultCard(stringResource(R.string.final_choice), finalChoice.label)
-                    Spacer(Modifier.height(12.dp))
-                    Action(stringResource(R.string.spin), enabled = false, icon = R.drawable.ic_dice,
-                        minHeight = 64.dp, onClick = spinWheel)
-                }
-                winner != null && dismissed -> {
-                    ResultCard(stringResource(R.string.last_pick), winner.label, showLastPick = true)
-                    Spacer(Modifier.height(12.dp))
-                    Action(stringResource(R.string.spin), enabled = state.canSpin,
-                        icon = R.drawable.ic_dice, minHeight = 64.dp, onClick = spinWheel)
-
-                }
-                else -> Action(stringResource(if (spin == null) R.string.spin else R.string.spinning),
-                    enabled = state.canSpin && !showResult,
-                    icon = R.drawable.ic_dice, loading = spin != null, minHeight = 64.dp, onClick = spinWheel)
+            val lastPick = if (showResult) presentedPick else state.lastPick
+            if (finalChoice != null || lastPick != null) Spacer(Modifier.height(12.dp))
+            if (finalChoice != null) {
+                ResultCard(stringResource(R.string.final_choice), finalChoice.label)
+            } else if (lastPick != null) {
+                ResultCard(stringResource(R.string.last_pick), lastPick.label, showLastPick = true)
             }
         }
         if (state.failed) {
@@ -180,49 +274,52 @@ private fun WheelContent(
                 style = body, color = Palette.error)
         }
     }
-    val entries = wheel?.entries.orEmpty()
-    val choice = entries.getOrNull(choiceIndex)
-    if (choice != null) {
-        AlertDialog(
-            onDismissRequest = { choiceIndex = -1 },
-            title = { Text(stringResource(R.string.wheel_choice_position, choiceIndex + 1, entries.size)) },
-            text = { Text(choice.label, Modifier.heightIn(max = 240.dp)
-                .verticalScroll(rememberScrollState()), style = MaterialTheme.typography.bodyLarge) },
-            dismissButton = {
-                TextButton(onClick = { choiceIndex = -1 }) { Text(stringResource(R.string.close_choices)) }
-            },
-            confirmButton = {
-                TextButton(onClick = { choiceIndex = (choiceIndex + 1) % entries.size }) {
-                    Text(stringResource(R.string.next_choice))
-                }
-            },
-        )
-    }
 }
 
 @Composable
 private fun ResultSheetContent(
-    state: WheelState,
     winnerLabel: String,
     dismiss: () -> Unit,
+    busy: Boolean = false,
+    failed: Boolean = false,
+    announced: Boolean = true,
 ) {
-    Surface(Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, bottom = 12.dp),
-        shape = RoundedCornerShape(30.dp), color = Color(0xFF241C31),
-        border = BorderStroke(1.dp, Color(0xFF51435E))) {
+    val title = stringResource(R.string.winner)
+    val currentDismiss by rememberUpdatedState(dismiss)
+    Surface(Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, bottom = 12.dp)
+        .semantics {
+            if (announced) {
+                paneTitle = title
+                dismiss { dismiss(); true }
+            }
+        }
+        .pointerInput(Unit) { detectTapGestures {} },
+        shape = RoundedCornerShape(30.dp), color = Palette.elevated,
+        border = BorderStroke(1.dp, Palette.border)) {
         Column {
-            Box(Modifier.fillMaxWidth().height(32.dp), contentAlignment = Alignment.Center) {
+            Box(Modifier.fillMaxWidth().height(32.dp)
+                .pointerInput(Unit) {
+                    var distance = 0f
+                    detectVerticalDragGestures(
+                        onDragStart = { distance = 0f },
+                        onDragEnd = { if (distance >= 40.dp.toPx()) currentDismiss() },
+                    ) { change, amount ->
+                        change.consume()
+                        distance += amount
+                    }
+                }, contentAlignment = Alignment.Center) {
                 Box(Modifier.size(width = 46.dp, height = 5.dp)
                     .background(Palette.secondary.copy(alpha = .55f), CircleShape))
             }
             Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())
                 .padding(start = 22.dp, end = 22.dp, bottom = 22.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                ResultCard(stringResource(R.string.winner), winnerLabel, spotlight = true)
-                if (state.failed) {
+                ResultCard(stringResource(R.string.winner), winnerLabel, spotlight = true, announce = announced)
+                if (failed) {
                     Text(stringResource(R.string.save_error), style = body, color = Palette.error)
                 }
                 Spacer(Modifier.height(4.dp))
-                Action(stringResource(R.string.done), enabled = !state.busy, icon = R.drawable.ic_done,
+                Action(stringResource(R.string.done), enabled = !busy, icon = R.drawable.ic_done,
                     minHeight = 58.dp, onClick = dismiss)
             }
         }
@@ -230,17 +327,20 @@ private fun ResultSheetContent(
 }
 
 @Composable
-private fun ResultCard(title: String, value: String, spotlight: Boolean = false, showLastPick: Boolean = false) {
+private fun ResultCard(
+    title: String, value: String, spotlight: Boolean = false, showLastPick: Boolean = false,
+    announce: Boolean = true,
+) {
     Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(18.dp),
-        color = if (spotlight) Color(0xFF241C31) else Palette.background,
+        color = if (spotlight) Palette.elevated else Palette.background,
         border = if (spotlight) null else BorderStroke(1.dp, Palette.border)) {
         val fill = when {
             showLastPick -> Modifier.background(Brush.linearGradient(
-                listOf(Color(0xFF30254B), Color(0xFF172E48))))
+                listOf(Palette.elevated, Palette.backgroundTertiary)))
             else -> Modifier
         }
         Column(Modifier.fillMaxWidth().then(fill).padding(16.dp).semantics(mergeDescendants = true) {
-            liveRegion = LiveRegionMode.Polite
+            if (announce) liveRegion = LiveRegionMode.Polite
         }, horizontalAlignment = if (spotlight) Alignment.CenterHorizontally else Alignment.Start) {
             if (spotlight) {
                 Glyph(R.drawable.art_winner, size = 74, tint = Color.Unspecified)
@@ -251,15 +351,19 @@ private fun ResultCard(title: String, value: String, spotlight: Boolean = false,
                 if (showLastPick) {
                     Box(Modifier.size(44.dp).background(Palette.surface, CircleShape),
                         contentAlignment = Alignment.Center) {
-                        Glyph(R.drawable.ic_result, size = 22, tint = Color(0xFFFFCA76))
+                        Glyph(R.drawable.ic_result, size = 22, tint = Palette.cyan)
                     }
                 }
                 Column(Modifier.weight(1f), horizontalAlignment =
                     if (spotlight) Alignment.CenterHorizontally else Alignment.Start) {
-                    Text(title, style = label, color = Palette.secondary,
+                    Text(title, style = if (showLastPick) supportingText else label, color = Palette.secondary,
                         textAlign = if (spotlight) TextAlign.Center else null)
                     Spacer(Modifier.height(if (spotlight) 8.dp else 4.dp))
-                    Text(value, style = if (spotlight) large.copy(fontSize = 36.sp, lineHeight = 42.sp) else large,
+                    Text(value, style = when {
+                        spotlight -> winnerText
+                        showLastPick -> label
+                        else -> large
+                    },
                         color = Palette.ink,
                         textAlign = if (spotlight) TextAlign.Center else null)
                 }
@@ -286,8 +390,8 @@ private fun ResultSheetPreview() {
     SpinDecisionWheelTheme {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
             WheelContent(state, false, { -30f }, false, {}, {}, {})
-            Box(Modifier.matchParentSize().background(Color(0xAD070613)))
-            ResultSheetContent(state, winner.label, {})
+            Box(Modifier.matchParentSize().background(Palette.scrim))
+            ResultSheetContent(winner.label, {})
         }
     }
 }

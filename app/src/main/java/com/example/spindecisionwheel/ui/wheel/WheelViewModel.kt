@@ -22,7 +22,8 @@ data class WheelState(
     val busy: Boolean = false,
     val failed: Boolean = false,
 ) {
-    val winner get() = wheel?.entries?.find { it.id == winnerId }
+    val lastPick get() = wheel?.entries?.find { it.id == winnerId }
+    val winner get() = lastPick.takeIf { spin == null }
     val canSpin get() = (wheel?.entries?.size ?: 0) >= 2 && spin == null && !busy
 }
 
@@ -51,11 +52,10 @@ class WheelViewModel(
             }.collect { wheels ->
                 val wheel = wheels.find { it.id == id }
                 val current = mutable.value
-                mutable.value = if (current.wheel != null && current.wheel.entries != wheel?.entries &&
-                    current.spin == null && !current.busy
-                ) {
+                mutable.value = if ((current.wheel != null && current.wheel.entries != wheel?.entries) ||
+                    (current.winnerId != null && wheel?.entries?.none { it.id == current.winnerId } != false)) {
                     resetResult()
-                    current.copy(wheel = wheel, loading = false, angle = 0f, winnerId = null)
+                    current.copy(wheel = wheel, loading = false, angle = 0f, winnerId = null, spin = null)
                 } else current.copy(wheel = wheel, loading = false)
             }
         }
@@ -68,15 +68,18 @@ class WheelViewModel(
         val index = pickIndex(entries.size)
         val spin = Spin(entries[index].id, stopAngle(current.angle, index, entries.size),
             SystemClock.elapsedRealtime())
-        saved["angle"] = spin.target % 360f
-        saved["winnerId"] = spin.winnerId
-        mutable.value = current.copy(spin = spin, winnerId = null, failed = false)
+        // Only completed results survive process death. Configuration changes keep this ViewModel.
+        saved.remove<String>("winnerId")
+        mutable.value = current.copy(spin = spin, failed = false)
     }
 
     fun finish(spin: Spin) {
         val current = mutable.value
         if (current.spin != spin) return
-        mutable.value = current.copy(spin = null, winnerId = spin.winnerId, angle = spin.target % 360f)
+        val angle = spin.target % 360f
+        saved["angle"] = angle
+        saved["winnerId"] = spin.winnerId
+        mutable.value = current.copy(spin = null, winnerId = spin.winnerId, angle = angle)
     }
 
     private fun resetResult() {

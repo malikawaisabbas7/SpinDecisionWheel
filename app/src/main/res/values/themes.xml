@@ -1,7 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <style name="Theme.SpinDecisionWheel" parent="android:Theme.Material.NoActionBar">
-        <item name="android:windowBackground">#121321</item>
+    <style name="Theme.SpinDecisionWheel.Base" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/midnight_background</item>
+        <item name="android:statusBarColor">@color/midnight_background</item>
+        <item name="android:navigationBarColor">@color/midnight_background</item>
     </style>
+    <style name="Theme.SpinDecisionWheel" parent="Theme.SpinDecisionWheel.Base" />
 </resources>

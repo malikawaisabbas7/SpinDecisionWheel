@@ -21,8 +21,10 @@ data class EditorState(
     val ready: Boolean = false,
     val validated: Boolean = false,
     val failed: Boolean = false,
-    val savedId: String? = null,
+    val savedWheel: SavedWheel? = null,
 )
+
+data class SavedWheel(val id: String, val open: Boolean)
 
 class WheelEditorViewModel(
     private val repository: WheelRepository,
@@ -90,9 +92,9 @@ class WheelEditorViewModel(
         mutable.value = mutable.value.copy(options = options)
     }
 
-    fun save() {
+    fun save(open: Boolean) {
         val draft = mutable.value
-        if (!draft.ready || draft.saving || draft.savedId != null) return
+        if (!draft.ready || draft.saving || draft.savedWheel != null) return
         val entries = draft.options.map { it.copy(label = it.label.trim()) }.filter { it.label.isNotEmpty() }
         if (draft.name.isBlank() || entries.size < 2 || draft.options.size > MAX_OPTIONS) {
             mutable.value = draft.copy(validated = true)
@@ -103,7 +105,7 @@ class WheelEditorViewModel(
         viewModelScope.launch {
             try {
                 repository.save(wheel, creating = !editing)
-                mutable.value = mutable.value.copy(saving = false, savedId = wheel.id)
+                mutable.value = mutable.value.copy(saving = false, savedWheel = SavedWheel(wheel.id, open && !editing))
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {

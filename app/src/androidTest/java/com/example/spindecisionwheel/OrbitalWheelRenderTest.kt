@@ -50,7 +50,7 @@ class OrbitalWheelRenderTest {
                 bitmap.recycle()
             }
         }
-        for (size in listOf(1, 2, 3, 4, 6, 8, 10, 12)) {
+        for (size in listOf(1, 2, 3, 4, 6, 8, 9, 10, 12)) {
             compose.runOnIdle { count.intValue = size; phase.intValue = 0 }
             compose.waitUntil(10_000) {
                 val pointer = colors().first

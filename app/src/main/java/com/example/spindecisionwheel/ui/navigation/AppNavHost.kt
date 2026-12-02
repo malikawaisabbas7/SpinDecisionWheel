@@ -1,6 +1,7 @@
 package com.example.spindecisionwheel.ui.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -20,13 +21,21 @@ fun AppNavHost() {
             HomeScreen(koinViewModel(), open = { nav.navigate("wheel/$it") },
                 create = { nav.navigate("create") }, edit = { nav.navigate("edit/$it") })
         }
+        composable("feedback") {
+            // A task restored from an older APK can still contain this destination.
+            LaunchedEffect(nav) { nav.popBackStack() }
+        }
         composable("wheel/{wheelId}", arguments = listOf(wheelArg)) {
             WheelScreen(koinViewModel(), back = { nav.popBackStack() },
                 edit = { nav.navigate("edit/$it") })
         }
         composable("create") {
-            WheelEditorScreen(koinViewModel(), back = { nav.popBackStack() }, saved = { id ->
-                nav.navigate("wheel/$id") { popUpTo("create") { inclusive = true } }
+            WheelEditorScreen(koinViewModel(), back = { nav.popBackStack() }, saved = { result ->
+                if (result.open) {
+                    nav.navigate("wheel/${result.id}") { popUpTo("create") { inclusive = true } }
+                } else {
+                    nav.popBackStack()
+                }
             })
         }
         composable("edit/{wheelId}", arguments = listOf(wheelArg)) {

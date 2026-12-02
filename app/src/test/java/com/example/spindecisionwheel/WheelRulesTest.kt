@@ -1,11 +1,24 @@
 package com.example.spindecisionwheel
 
 import com.example.spindecisionwheel.model.*
+import com.example.spindecisionwheel.ui.wheel.labelRadius
+import com.example.spindecisionwheel.ui.wheel.uprightLabelAngle
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertNotNull
 import org.junit.Test
 
 class WheelRulesTest {
+    @Test
+    fun labelsNormalizeToUprightAnglesAndFitInsideTheSlice() {
+        assertEquals(0f, uprightLabelAngle(180f), .001f)
+        assertEquals(-40f, uprightLabelAngle(320f), .001f)
+        assertEquals(40f, uprightLabelAngle(-140f), .001f)
+        assertNotNull(labelRadius(17f, 8f, 60f, 30f, 82f, .5f))
+        assertNull(labelRadius(45f, 18f, 60f, 30f, 82f, .5f))
+    }
+
     @Test
     fun stopAngleCentersEverySliceFromCurrentRotation() {
         for (count in 2..24) {

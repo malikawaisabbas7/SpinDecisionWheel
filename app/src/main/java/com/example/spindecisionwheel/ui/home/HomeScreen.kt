@@ -1,20 +1,13 @@
 package com.example.spindecisionwheel.ui.home
 
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
@@ -28,17 +21,17 @@ import com.example.spindecisionwheel.R
 import com.example.spindecisionwheel.model.Wheel
 import com.example.spindecisionwheel.model.presets
 import com.example.spindecisionwheel.ui.theme.*
+import com.example.spindecisionwheel.ui.wheel.WheelPreview
 
-private data class CardStyle(val tile: Color, val tint: Color)
-private val presetStyles = mapOf(
-    "food" to CardStyle(Color(0xFF5C4063), Color(0xFFFBCBAA)),
-    "movies" to CardStyle(Color(0xFF574364), Color(0xFFA3E7DA)),
-    "date-ideas" to CardStyle(Color(0xFF684564), Color(0xFFF3AFCF)),
-    "weekend-plans" to CardStyle(Color(0xFF5D4867), Color(0xFFFFCB78)),
-    "group-picks" to CardStyle(Color(0xFF59436F), Color(0xFFBAA1F1)),
-    "who-does-it" to CardStyle(Color(0xFF4F416A), Color(0xFFFFD484)),
-)
 private val presetRows = presets.chunked(2)
+private val categoryAccents = mapOf(
+    "food" to Color(0xFFFFCC96),
+    "movies" to Color(0xFFC7ADFF),
+    "date-ideas" to Color(0xFFF5A4D5),
+    "weekend-plans" to Color(0xFFFFE0A0),
+    "group-picks" to Color(0xFF8DE6F7),
+    "who-does-it" to Color(0xFFA2E5CD),
+)
 
 
 @Composable
@@ -51,7 +44,7 @@ fun HomeScreen(vm: HomeViewModel, open: (String) -> Unit, create: () -> Unit, ed
         open = open,
         create = create,
         edit = edit,
-        delete = vm::delete
+        delete = vm::delete,
     )
 }
 
@@ -62,30 +55,33 @@ fun HomeContent(
     open: (String) -> Unit,
     create: () -> Unit,
     edit: (String) -> Unit,
-    delete: (String) -> Unit
+    delete: (String) -> Unit,
 ) {
     var deleteId by rememberSaveable { mutableStateOf<String?>(null) }
     Page {
-        Column(Modifier.semantics(mergeDescendants = true) {},
-            verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(stringResource(R.string.home_brand), style = body.copy(
-                fontWeight = FontWeight.Bold, letterSpacing = 2.4.sp), color = Palette.primary)
-            Text(stringResource(R.string.home_title), style = large.copy(fontSize = 24.sp, lineHeight = 36.sp))
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f).semantics(mergeDescendants = true) {},
+                verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(stringResource(R.string.home_brand), style = body.copy(
+                    fontWeight = FontWeight.Bold, letterSpacing = 2.4.sp), color = Palette.primary)
+                Text(stringResource(R.string.home_title), style = large)
+            }
         }
         Spacer(Modifier.height(20.dp))
         FeaturePanel(stringResource(R.string.home_intro), stringResource(R.string.home_intro_help),
-            artwork = R.drawable.art_orbit) {
-            Action(stringResource(R.string.create_my_wheel), icon = R.drawable.ic_plus, light = true, onClick = create)
+            artwork = { WheelPreview(presets.first().entries, 80.dp, Modifier.width(80.dp)) }) {
+            AuroraPrimaryAction(stringResource(R.string.create_my_wheel), icon = R.drawable.ic_plus, onClick = create)
         }
         Spacer(Modifier.height(30.dp))
-        Text(stringResource(R.string.presets), style = heading.copy(fontSize = 26.sp, lineHeight = 32.sp))
+        Text(stringResource(R.string.presets), style = heading)
         Text(stringResource(R.string.presets_help), style = body, color = Palette.secondary)
         Spacer(Modifier.height(12.dp))
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(AuroraCardDefaults.spacing)) {
             presetRows.forEach { row ->
-                Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                Row(Modifier.height(IntrinsicSize.Min),
+                    horizontalArrangement = Arrangement.spacedBy(AuroraCardDefaults.spacing)) {
                     row.forEach { wheel ->
-                        PresetTile(wheel, presetStyles.getValue(wheel.id),
+                        PresetTile(wheel,
                             Modifier.weight(1f).fillMaxHeight()) { open(wheel.id) }
                     }
                 }
@@ -106,23 +102,24 @@ fun HomeContent(
         if (failure) {
             Text(stringResource(R.string.storage_error), style = body, color = Palette.error)
         } else if (wheels.isEmpty()) {
-            OutlinedCard(onClick = create, modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(18.dp)) {
-                Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Surface(shape = RoundedCornerShape(16.dp), color = Palette.disabled) {
+            AuroraOrbitalCard(onClick = create, modifier = Modifier.fillMaxWidth()) {
+                Row(Modifier.padding(AuroraCardDefaults.padding), verticalAlignment = Alignment.CenterVertically) {
+                    Surface(shape = RoundedCornerShape(16.dp), color = AuroraCardDefaults.elevated) {
                         Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
                             Glyph(R.drawable.ic_plus, size = 26, tint = Palette.ink)
                         }
                     }
                     Spacer(Modifier.width(14.dp))
                     Column {
-                        Text(stringResource(R.string.create_first_wheel), style = label)
-                        Text(stringResource(R.string.no_wheels), style = body, color = Palette.secondary)
+                        Text(stringResource(R.string.create_first_wheel), style = AuroraCardDefaults.title,
+                            color = AuroraCardDefaults.ink)
+                        Text(stringResource(R.string.no_wheels), style = AuroraCardDefaults.supporting,
+                            color = Palette.secondary)
                     }
                 }
             }
         }
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(AuroraCardDefaults.spacing)) {
             wheels.forEach { wheel ->
                 key(wheel.id) {
                     SavedWheelCard(wheel, { open(wheel.id) },
@@ -132,7 +129,7 @@ fun HomeContent(
         }
     }
     wheels.find { it.id == deleteId }?.let { wheel ->
-        AlertDialog(onDismissRequest = { deleteId = null },
+        AlertDialog(onDismissRequest = { deleteId = null }, containerColor = Palette.elevated,
             title = { Text(stringResource(R.string.delete_title), style = heading) },
             text = { Text(stringResource(R.string.delete_message, wheel.name), style = body) },
             confirmButton = { TextButton(onClick = { delete(wheel.id); deleteId = null }) {
@@ -143,36 +140,24 @@ fun HomeContent(
 }
 
 @Composable
-private fun PresetTile(wheel: Wheel, style: CardStyle, modifier: Modifier, open: () -> Unit) {
-    Surface(onClick = open, modifier = modifier, shape = RoundedCornerShape(28.dp),
-        border = BorderStroke(1.dp, style.tile.copy(alpha = .55f))) {
-        Column(Modifier.fillMaxWidth().heightIn(min = 168.dp)
-            .background(Brush.verticalGradient(listOf(Color(0xFF221C2C), Color(0xFF191622))))
-            .drawWithCache {
-                val halo = Brush.radialGradient(listOf(style.tile.copy(alpha = .48f), Color.Transparent),
-                    center = Offset(size.width / 2, size.height * .25f), radius = size.width * .78f)
-                onDrawBehind { drawRect(halo) }
-            }
-            .padding(horizontal = 14.dp, vertical = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterVertically),
+private fun PresetTile(wheel: Wheel, modifier: Modifier, open: () -> Unit) {
+    val accent = categoryAccents.getValue(wheel.id)
+    AuroraOrbitalCard(onClick = open, modifier = modifier, accent = accent, orbital = true) {
+        Column(Modifier.fillMaxWidth().padding(AuroraCardDefaults.padding),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
             horizontalAlignment = Alignment.CenterHorizontally) {
-            Surface(Modifier.size(74.dp), shape = CircleShape,
-                color = style.tile, border = BorderStroke(1.dp, style.tint.copy(alpha = .25f))) {
-                Box(Modifier.fillMaxSize().background(
-                    Brush.linearGradient(listOf(style.tint.copy(alpha = .20f), Color.Transparent))),
-                    contentAlignment = Alignment.Center) {
-                    Glyph(categoryArt(wheel.id), size = 72, tint = Color.Unspecified)
-                }
+            OrbitalCategoryIcon(categoryArt(wheel.id), accent)
+            Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                Text(wheel.name, style = AuroraCardDefaults.title, color = AuroraCardDefaults.ink,
+                    minLines = 2, textAlign = TextAlign.Center)
             }
-            Text(wheel.name, style = label.copy(fontSize = 16.sp, fontWeight = FontWeight.Bold),
-                textAlign = TextAlign.Center)
             val count = wheel.entries.size
             Row(verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(pluralStringResource(R.plurals.option_count, count, count),
-                    Modifier.weight(1f, fill = false), style = body, color = Palette.secondary,
+                    Modifier.weight(1f, fill = false), style = AuroraCardDefaults.supporting, color = Palette.secondary,
                     textAlign = TextAlign.Center)
-                Glyph(R.drawable.ic_next, size = 16, tint = style.tint)
+                Glyph(R.drawable.ic_next, size = 16, tint = Palette.secondary)
             }
         }
     }
@@ -181,30 +166,23 @@ private fun PresetTile(wheel: Wheel, style: CardStyle, modifier: Modifier, open:
 @Composable
 private fun SavedWheelCard(wheel: Wheel, open: () -> Unit, edit: () -> Unit, delete: () -> Unit) {
     var expanded by remember { mutableStateOf(false) }
-    Surface(shape = RoundedCornerShape(18.dp), color = Palette.surface,
-        border = BorderStroke(1.dp, Palette.border)) {
-        Row(Modifier.fillMaxWidth().heightIn(min = 76.dp).clickable(onClick = open).padding(14.dp),
+    AuroraOrbitalCard(onClick = open, modifier = Modifier.fillMaxWidth()) {
+        Row(Modifier.fillMaxWidth().heightIn(min = 76.dp).padding(AuroraCardDefaults.padding),
             verticalAlignment = Alignment.CenterVertically) {
-            Surface(Modifier.size(44.dp), shape = RoundedCornerShape(12.dp), color = Palette.disabled) {
-                Box(Modifier.fillMaxSize().background(Brush.linearGradient(
-                    listOf(Color(0xFF6941C9), Color(0xFFA23680)))),
-                    contentAlignment = Alignment.Center) {
-                    Glyph(categoryArt(wheel.id), size = 28, tint = Color.Unspecified)
-                }
-            }
+            WheelPreview(wheel.entries, 52.dp, Modifier.width(52.dp))
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                Text(wheel.name, style = label)
+                Text(wheel.name, style = AuroraCardDefaults.title, color = AuroraCardDefaults.ink)
                 Spacer(Modifier.height(2.dp))
                 val count = wheel.entries.size
                 Text(pluralStringResource(R.plurals.saved_value_count, count, count),
-                    style = body, color = Palette.secondary)
+                    style = AuroraCardDefaults.supporting, color = Palette.secondary)
             }
             Box {
                 IconButton(onClick = { expanded = true }) {
                     Glyph(R.drawable.ic_more, stringResource(R.string.wheel_actions, wheel.name))
                 }
-                DropdownMenu(expanded, onDismissRequest = { expanded = false }) {
+                DropdownMenu(expanded, onDismissRequest = { expanded = false }, containerColor = Palette.elevated) {
                     DropdownMenuItem(text = { Text(stringResource(R.string.edit)) },
                         onClick = { expanded = false; edit() })
                     DropdownMenuItem(text = { Text(stringResource(R.string.delete)) },

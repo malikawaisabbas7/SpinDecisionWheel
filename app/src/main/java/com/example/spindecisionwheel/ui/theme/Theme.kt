@@ -13,6 +13,12 @@ private val colors = darkColorScheme(
     onSurface = Palette.ink,
     onSurfaceVariant = Palette.secondary,
     outline = Palette.border,
+    secondary = Palette.cyan,
+    onSecondary = Palette.background,
+    surfaceVariant = Palette.elevated,
+    surfaceContainer = Palette.surface,
+    surfaceContainerHigh = Palette.elevated,
+    scrim = Palette.scrim.copy(alpha = 1f),
     error = Palette.error,
 )
 

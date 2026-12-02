@@ -1,69 +1,9 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="108dp"
-    android:height="108dp"
-    android:viewportWidth="108"
-    android:viewportHeight="108">
-
-    <!-- Top Tilted Clapper Stick (White Base) -->
-    <group
-        android:pivotX="18"
-        android:pivotY="40"
-        android:rotation="-9">
-        <path
-            android:fillColor="#FFFFFF"
-            android:pathData="M18,32 H80 A2,2 0 0,1 82,34 V40 H18 V32 Z" />
-        <!-- Diagonal Dark Stripes -->
-        <path
-            android:fillColor="#333333"
-            android:pathData="M18,32 H26 L32,40 H18 Z M34,32 H44 L50,40 H40 Z M52,32 H62 L68,40 H58 Z M70,32 H80 L82,36 V40 H76 Z" />
+    android:width="48dp" android:height="48dp"
+    android:viewportWidth="48" android:viewportHeight="48">
+    <group android:translateX="1" android:translateY="2">
+        <path android:fillColor="#43C7ADFF" android:pathData="M9,19H39V35Q39,38 36,38H12Q9,38 9,35Z" />
+        <path android:strokeColor="#C7ADFF" android:strokeWidth="2.6" android:strokeLineJoin="round" android:pathData="M9,19H39V35Q39,38 36,38H12Q9,38 9,35Z M9,19L7,12L37,6L39,13Z" />
+        <path android:strokeColor="#C7ADFF" android:strokeWidth="2.2" android:strokeLineCap="round" android:pathData="M15,10L20,17 M25,8L30,15 M15,26H33 M15,32H27" />
     </group>
-
-    <!-- Bottom Horizontal Clapper Stick (White Base) -->
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M18,41 H82 V49 H18 V41 Z" />
-    <!-- Diagonal Dark Stripes -->
-    <path
-        android:fillColor="#333333"
-        android:pathData="M18,41 H26 L32,49 H18 Z M34,41 H44 L50,49 H40 Z M52,41 H62 L68,49 H58 Z M70,41 H80 L82,45 V49 H76 Z" />
-
-    <!-- Main Teal Slate Body -->
-    <path
-        android:fillColor="#00695C"
-        android:pathData="M20,49 H80 V82 A3,3 0 0,1 77,85 H23 A3,3 0 0,1 20,82 V49 Z" />
-
-    <!-- Top Shadow under Clapper -->
-    <path
-        android:fillColor="#004D40"
-        android:pathData="M20,49 H80 V52 H20 Z" />
-
-    <!-- Slate Lines & Labels -->
-    <!-- Line 1 (Short light teal + full white) -->
-    <path
-        android:fillColor="#80CBC4"
-        android:pathData="M24,54 H33 V56 H24 Z" />
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M24,58 H76 V60 H24 Z" />
-
-    <!-- Line 2 (Medium light teal + full white) -->
-    <path
-        android:fillColor="#80CBC4"
-        android:pathData="M24,62 H39 V64 H24 Z" />
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M24,66 H76 V68 H24 Z" />
-
-    <!-- Line 3 (Short light teal + bottom grid) -->
-    <path
-        android:fillColor="#80CBC4"
-        android:pathData="M24,70 H33 V72 H24 Z" />
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M24,74 H76 V76 H24 Z" />
-
-    <!-- Vertical Dividers at Bottom -->
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M37,76 H39 V81 H37 Z M61,76 H63 V81 H61 Z" />
 </vector>

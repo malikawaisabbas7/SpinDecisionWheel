@@ -1,4 +1,6 @@
 <resources>
+    <string name="editor_preview_empty">Add at least two choices to preview your wheel.</string>
+    <string name="editor_preview_title">Wheel preview</string>
     <string name="app_name">Spin Decision Wheel</string>
     <string name="home_brand">SPINDECIDE</string>
     <string name="home_title">Decision Wheel</string>
@@ -39,10 +41,6 @@
     <string name="wheel_missing">This wheel is unavailable.</string>
     <string name="spin">SPIN THE WHEEL</string>
     <string name="spin_hub">SPIN</string>
-    <string name="read_wheel_choices">Read wheel choices</string>
-    <string name="wheel_choice_position">Choice %1$d of %2$d</string>
-    <string name="close_choices">Close</string>
-    <string name="next_choice">Next</string>
     <string name="spin_guide">No debating. Just spin it.</string>
     <string name="spin_from_wheel">Spin from wheel center</string>
     <string name="last_pick">Last pick</string>
@@ -50,6 +48,9 @@
     <string name="spinning">Spinning…</string>
     <string name="winner">The wheel decided!</string>
     <string name="final_choice">Final choice</string>
+    <string name="show_wheel_legend">Show number key</string>
+    <string name="hide_wheel_legend">Hide number key</string>
+    <string name="wheel_legend_entry">%1$d. %2$s</string>
     <plurals name="option_count">
         <item quantity="one">%d option</item>
         <item quantity="other">%d options</item>
