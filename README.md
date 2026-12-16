@@ -25,12 +25,12 @@
 Explore the main screens and interactive features of Spin Decision Wheel.
 
 | Home & Quick Picks | My Wheels | Create Wheel |
-|:---:|:---:|:---:|
-| <img src="docs/screenshots/home.png" width="220" alt="Home screen and Quick Picks"/> | <img src="docs/screenshots/my-wheels.png" width="220" alt="Saved custom wheels"/> | <img src="docs/screenshots/editor.png" width="220" alt="Create wheel editor"/> |
+|---|---|---|
+| <img src="docs/screenshots/home.png" width="200"> | <img src="docs/screenshots/my-wheels.png" width="200"> | <img src="docs/screenshots/editor.png" width="200"> |
 
 | Edit Wheel | Interactive Spinner | Winning Result |
-|:---:|:---:|:---:|
-| <img src="docs/screenshots/edit.png" width="220" alt="Edit saved wheel"/> | <img src="docs/screenshots/wheel.png" width="220" alt="Animated spinning wheel"/> | <img src="docs/screenshots/result.png" width="220" alt="Winning result screen"/> |
+|---|---|---|
+| <img src="docs/screenshots/edit.png" width="200"> | <img src="docs/screenshots/wheel.png" width="200"> | <img src="docs/screenshots/result.png" width="200"> |
 
 ---
 
@@ -233,9 +233,7 @@ cd SpinDecisionWheel
 
 The generated APK is available at:
 
-```text
-app/build/outputs/apk/debug/app-debug.apk
-```
+`app/build/outputs/apk/debug/app-debug.apk`
 
 ---
 
