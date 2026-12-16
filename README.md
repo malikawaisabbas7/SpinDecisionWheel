@@ -15,7 +15,7 @@
 > **Clients & Recruiters:** Watch a walkthrough demonstrating preset wheels, custom wheel creation, editing saved wheels, animated spinning, and random result selection.
 
 <p align="center">
-  <img src="docs/demo.gif" alt="Spin Decision Wheel Android application demo" width="280"/>
+  <img src="docs/demo.gif" width="300" alt="Spin Decision Wheel app demo">
 </p>
 
 ---
